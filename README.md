@@ -9,7 +9,7 @@ assignment falls through.
 
 ## Run it
 
-You need Python 3.11+ and Node 18+.
+You need Python 3.11+ and Node 20.19+ (tested on Python 3.13 and Node 22).
 
 ```bash
 ./run.sh          # first run installs everything, then open http://localhost:8000
@@ -78,6 +78,8 @@ answers later, its answer is recorded in the history but never applied.
 
 That single rule prevents double assignment, stops a late answer from overriding the operator, and still lets a
 slow-but-alive request win after a retry.
+
+![History of a task where the operator stepped in and the engine answered late](docs/screenshots/late-answer.png)
 
 ### Unresolved-routing policy
 

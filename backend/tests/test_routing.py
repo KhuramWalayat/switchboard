@@ -119,11 +119,14 @@ def test_auto_retry_can_be_disabled(tmp_path):
     from conftest import make_world
 
     w = make_world(str(tmp_path / "x.db"), auto_retry_after=0)
-    tid = w.create("finance")
-    w.clock.advance(21)
-    w.svc.tick()
-    assert len(w.engine.for_task(tid)) == 1
-    assert [e["type"] for e in w.events(tid)][-2:] == ["routing_overdue", "routing_stalled"]
+    try:
+        tid = w.create("finance")
+        w.clock.advance(21)
+        w.svc.tick()
+        assert len(w.engine.for_task(tid)) == 1
+        assert [e["type"] for e in w.events(tid)][-2:] == ["routing_overdue", "routing_stalled"]
+    finally:
+        w.db.close()
 
 
 def test_first_answer_decides_even_when_it_is_no_match(w):
