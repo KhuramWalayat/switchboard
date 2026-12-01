@@ -472,7 +472,7 @@ function ContributorResponse({ detail, busy, run }: { detail: TaskDetail; busy: 
         <h3>{a.name}&rsquo;s response</h3>
         <span className="sim-flag">Simulated</span>
       </div>
-      <p className="muted">There&rsquo;s no contributor app in this exercise; these buttons stand in for {a.name}.</p>
+      <p className="muted">Contributors don&rsquo;t have an app in this prototype, so these buttons stand in for {a.name}.</p>
       {mode === null ? (
         <div className="actions">
           {a.status === "offered" && (
