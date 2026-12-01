@@ -149,10 +149,19 @@ def state_snapshot(
         )
     }
 
+    completed_by = {
+        r["task_id"]: r["name"]
+        for r in conn.execute(
+            "SELECT a.task_id, c.name FROM assignments a JOIN contributors c ON c.id = a.contributor_id "
+            "WHERE a.status = 'completed'"
+        )
+    }
+
     task_list = []
     for t in tasks:
         routing = routing_summary(round_reqs.get(t["id"], []), settings, now) if t["status"] == "routing" else None
         item = _task(t, active_by_task.get(t["id"]), routing)
+        item["completed_by"] = completed_by.get(t["id"])
         ev = last_events.get(t["id"])
         item["last_event"] = {"ts": iso(ev["ts"]), "actor": ev["actor"], "message": ev["message"]} if ev else None
         task_list.append(item)

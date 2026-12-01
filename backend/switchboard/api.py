@@ -70,11 +70,13 @@ class AvailabilityBody(BaseModel):
 
 async def run_supervisor(service: RoutingService, interval: float) -> None:
     while True:
+        # Sleep first: on startup this lets answers that came due while the server was down be
+        # delivered before the policy looks at elapsed times.
+        await asyncio.sleep(interval)
         try:
             service.tick()
         except Exception:  # keep the policy loop alive whatever happens
             log.exception("supervisor tick failed")
-        await asyncio.sleep(interval)
 
 
 def create_app(

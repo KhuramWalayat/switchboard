@@ -139,10 +139,15 @@ class SimulatedEngine:
         return ("match", delay, pick) if pick is not None else ("no_match", delay, None)
 
     def _select(self, eligible: list[dict[str, Any]]) -> int | None:
-        """The matching rule: least-loaded contributor with spare capacity; random tie-break."""
+        """The matching rule: the least-utilised contributor with spare capacity, preferring the one
+        with the most free slots; random tie-break among equals."""
         free = [c for c in eligible if c["load"] < c["capacity"]]
         if not free:
             return None
-        lowest = min(c["load"] for c in free)
-        best = sorted((c for c in free if c["load"] == lowest), key=lambda c: c["id"])
+
+        def rank(c: dict[str, Any]) -> tuple[float, int]:
+            return (c["load"] / c["capacity"], -(c["capacity"] - c["load"]))
+
+        best_rank = min(rank(c) for c in free)
+        best = sorted((c for c in free if rank(c) == best_rank), key=lambda c: c["id"])
         return int(self._rng.choice(best)["id"])

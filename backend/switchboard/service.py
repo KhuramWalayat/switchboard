@@ -746,7 +746,7 @@ class RoutingService:
             problem = self._pick_problem(conn, task, contributor)
             if problem is not None:
                 reason = f"Engine picked {contributor['name']}, {problem}"
-                handled("rejected", f"Not applied: {contributor['name']}, {problem}.")
+                handled("rejected", f"{contributor['name']} {problem.removeprefix('who ')}.")
                 self._set_status(conn, task["id"], now, "needs_attention", reason)
                 self._event(
                     conn, now, task["id"], "engine", "pick_rejected",
