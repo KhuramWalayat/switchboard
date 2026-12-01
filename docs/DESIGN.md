@@ -1,6 +1,9 @@
-# Switchboard — design plan (draft for review)
+# Switchboard: design plan
 
 An operator console for routing tasks to contributors through an unreliable routing engine.
+
+This plan was written and agreed before any code. The README describes what was built; the last section
+here lists what changed along the way.
 
 ## 1. Stack and shape
 
@@ -150,3 +153,24 @@ Auth and multiple operators (the version check would still protect them); a real
 contributor-facing app and notifications; offer-expiry timers (failure is a manual simulated
 action); editing a task's expertise after creation; pagination and search; SSE/WebSockets;
 schema migrations (delete the DB file to reset); multi-process deployment.
+
+## 11. What changed during the build
+
+- **Nobody eligible means nothing is sent.** If no contributor can take the task, the round ends immediately
+  with the reason (e.g. "No eligible contributor for Legal: Farid Haddad (away)"), rather than waiting 5–20 s
+  for an answer that can only be "no match".
+- **Multi-step decisions carry the version from when the operator started.** While building the task panel it
+  became clear that the 1.5 s refresh would quietly update the version inside an open *Assign…* picker. A
+  click made after the engine answered would then pass the version check and replace an offer the operator
+  never saw. The picker and the withdraw/cancel confirmations now remember the version they were opened
+  with, warn when the task moves on, and the server refuses with an explanation.
+- **The engine breaks ties on free slots.** Browser testing showed the random tie-break picking a capacity-1
+  contributor over a capacity-2 one with the same load, which caused avoidable capacity collisions between
+  concurrent rounds. The rule is now: lowest utilisation, then most free slots, then random.
+- **The supervisor sleeps before its first tick.** In the restart test, the first policy tick ran a moment
+  before an answer that came due during the outage was delivered. It logged "still waiting" just before
+  "matched". Sleeping one interval first lets the overdue answers land first.
+- **The UI derives overdue and stalled from the live clock.** With the server down, the panel headline
+  (using the last snapshot) said "waiting" while the gauge beside it (using live time) said "slower than
+  usual". Every label, lamp and gauge now uses one client-side calculation. Reconnect backoff is also capped
+  at 3 s, so recovery after a restart is quick.
